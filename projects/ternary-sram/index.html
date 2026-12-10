@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三值权重编码与 SRAM 访存 · 高端</title><meta name="description" content="32 个三值权重按 2 bit 编码正好装进一个 64 位字。多一个模式头就可能需要读两次。这个实验从实际编码字节出发，计算存储布局对权重读口的影响。"><link rel="canonical" href="https://gaoduan24.github.io/projects/ternary-sram/">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><div class="wrap"><header><a class="brand" href="/" lang="en">Gao Duan</a><nav class="global" aria-label="主导航"><a href="https://github.com/Duang-123456">GitHub</a></nav></header>
+<main class="article"><nav class="trail" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/projects/">项目与竞赛</a></nav><p class="meta">架构建模实验</p><h1>三值权重编码与 SRAM 访存</h1><p class="lead">32 个三值权重按 2 bit 编码正好装进一个 64 位字。多一个模式头就可能需要读两次。这个实验从实际编码字节出发，计算存储布局对权重读口的影响。</p><section><h2>把三种编码放到同一个点积里</h2><ol><li><strong>定长编码。</strong>0、+1、−1 分别用 00、01、10 表示，四个权重放进一个字节。</li><li><strong>非零索引。</strong>每个非零值占一字节，以最高位表示符号，其余七位记录块内位置，块头保存非零数目。</li><li><strong>逐块自适应。</strong>选择载荷较短的一种格式，等长时按定长编码。回退到定长的块也要携带一个模式头。</li></ol><p>解码器从字节流恢复权重的位置和符号，再对相应 INT8 激活作加减。每个输出都和直接做整数点积的参考结果比对。</p></section>
+<section><h2>压缩后，读次数怎样变化</h2><p>实验固定 128×256 的合成三值权重、16 个 token、每块 32 个权重，随机种子为 2026。每个 token 扫描一遍权重。1,024 个块中，524 块采用索引编码，其余 500 块使用定长回退，自适应权重从 8,192 字节缩至 6,248 字节。</p>
+<figure><figcaption>默认混合密度负载下的 64 位权重读取次数</figcaption><div class="barrow"><span>定长基线</span><i style="--len:67.2%"></i><span>16,384</span></div><div class="barrow"><span>自适应，块对齐</span><i style="--len:100%"></i><span>24,384</span></div><div class="barrow"><span>自适应，行内打包</span><i style="--len:54.9%"></i><span>13,392</span></div></figure>
+<p>两个相邻块分别长 9 字节和 6 字节。若各自从 8 字节边界开始，合计需读三次。若在一行内连续存放，15 字节只需读两次。对默认负载，逐块对齐比基线多读 48.8%，行内连续打包比基线少读 18.3%。硬件要实现后者，需要保留跨块读取时尚未消费的字节。</p></section>
+<section><h2>高密度权重的反例</h2><p>将非零概率固定为 85% 后，所有块都选择定长回退，但每块仍多出一个模式头。即使行内打包，读数也比纯定长多 12.5%。这些统计只衡量权重读口流量，端到端时间还取决于激活通路和解包吞吐。</p></section>
+<section><h2>复现实验</h2><p>在源码目录使用 Python 3.9 或以上版本。扫参覆盖三种分布、三种块长、两种端口位宽和三种编码，共 54 组配置。</p><pre><code>python ternary_sram.py --check
+python ternary_sram.py
+python ternary_sram.py --distribution dense
+python sweep.py &gt; my_results.csv</code></pre><div class="links"><a href="https://github.com/Duang-123456/Duang-123456/tree/main/projects/ternary-sram">源码与运行说明</a><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/ternary-sram/results.csv">完整实验数据</a></div></section><nav class="endnav" aria-label="继续浏览"><a href="/projects/">返回项目目录</a><a href="/projects/apb-monitor/">下一项 · APB 数据流性能监测 IP</a></nav></main>
+<footer>高端 · 同济大学</footer></div></body></html>

@@ -1,60 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="同济大学微电子工程与技术本科生高端的个人主页。项目包括三值权重 SRAM 访存评估、APB 数据流性能监测 IP 和 E203 关键词识别加速器。">
-<title>高端 Gao Duan · 项目与研究</title>
-<link rel="canonical" href="https://gaoduan24.github.io/">
-<style>
-:root{--text:#182b38;--muted:#465c66;--rule:#d9e1e0;--green:#14594f;--soft:#edf4f1;--navy:#294664}
-*{box-sizing:border-box}
-html{scroll-padding-top:1rem}
-body{margin:0;background:#fff;color:var(--text);font:1rem/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
-.container{max-width:60rem;margin:auto;padding-inline:clamp(1.25rem,5vw,3.5rem)}
-header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-header{min-height:4.4rem;border-bottom:1px solid var(--rule)}
-header>a{font:600 1.1rem Georgia,serif;color:var(--text);text-decoration:none}
-nav{display:flex;gap:1.4rem}a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:.22em}nav a{font-size:.95rem;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:4px}
-h1,h2,h3,p,figure{margin:0}h1,h2,h3{color:var(--text)}h1{font:700 clamp(3rem,8vw,4.7rem)/1.16 "Songti SC",SimSun,serif}
-h2{font:700 1.45rem/1.4 "Songti SC",SimSun,serif}h3{font:700 clamp(1.25rem,3vw,1.6rem)/1.45 "Songti SC",SimSun,serif}
-.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.7rem;padding:3.4rem 0 2.9rem}
-.intro p{margin-top:.8rem}.intro .about{color:var(--muted);max-width:35rem;margin-top:.35rem}
-.mark{width:5.8rem;height:5.8rem;border:1px solid #8ca8a2;background:repeating-linear-gradient(90deg,transparent 0 10px,#cbdcd6 10px 11px),repeating-linear-gradient(0deg,#f1f6f3 0 10px,#cbdcd6 10px 11px);display:grid;place-items:center}
-.mark span{display:block;background:#fff;border:2px solid var(--green);font:italic 1.6rem Georgia,serif;padding:.3em;color:var(--green)}
-.section{border-top:1px solid var(--rule);padding-block:1.45rem 1.65rem}
-.heading{margin-bottom:1rem}.project{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(15rem,.9fr);align-items:start;gap:2rem;padding:.5rem 0 1.3rem}
-.project+.project{border-top:1px solid var(--rule);padding-top:1.45rem}
-.tags{color:var(--muted);font:500 .88rem/1.6 ui-monospace,Consolas,monospace;margin:.25rem 0 .5rem}
-.project p:not(.tags),.section>p{color:var(--muted);margin-top:.4rem}.links{display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:.65rem}
-figure{padding:1rem 1.05rem;background:var(--soft);border-left:2px solid #71a294;font-size:.92rem}
-figcaption{color:var(--text);font-weight:650;margin-bottom:.65rem}
-.row{display:grid;grid-template-columns:6.8em 1fr 4.1em;align-items:center;gap:.45rem;margin:.4rem 0}
-.row b{height:.5rem;background:var(--green);width:var(--size)}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.track{margin:.4rem 0 .7rem}.track span{display:block;height:.65rem;margin-top:.2rem;border:1px solid #72978d}
-.short{background:repeating-linear-gradient(90deg,var(--green) 0 calc(100% / 32),white calc(100% / 32) calc(100% / 16))}
-.long{background:linear-gradient(90deg,var(--green) 50%,white 50%)}
-small{font-size:.85rem;color:var(--muted)}details{margin-top:.7rem}summary{color:var(--green);cursor:pointer;width:fit-content}
-details p{font-size:.96rem}.award{font-weight:650;color:var(--green)!important}.research{margin-top:1rem}
-footer{border-top:1px solid var(--rule);padding:1.05rem 0 2rem;color:var(--muted);font-size:.9rem}
-@media(max-width:690px){.project{grid-template-columns:1fr;gap:.8rem}.intro{padding:2.35rem 0 2rem}.mark{width:3.7rem;height:3.7rem}.mark span{font-size:1rem}.row{max-width:28rem}nav{gap:.8rem}}
-@media(max-width:385px){.mark{display:none}.intro{display:block}nav{gap:.6rem}}
-</style>
-</head>
-<body><div class="container">
-<header><a href="#profile" lang="en">Gao Duan</a><nav aria-label="主导航"><a href="#projects">项目</a><a href="#competition">竞赛</a><a href="https://github.com/Duang-123456">GitHub</a></nav></header>
-<main>
-<section class="intro" id="profile"><div><h1>高端</h1><p>同济大学 · 微电子工程与技术本科生</p><p class="about">我关注 AI 芯片架构与 SoC 设计，目前参与三值权重大模型的数字 SRAM 存算一体研究。</p></div><div class="mark" aria-hidden="true"><span>GD</span></div></section>
-<section class="section" id="projects"><h2 class="heading">设计项目</h2>
-<article class="project" id="ternary-sram"><div><h3>三值线性层的权重编码与 SRAM 访存</h3><p class="tags">Python · 架构建模</p><p>32 个三值权重用 2 bit 定长编码正好装满一个 64 位字。加上一个格式头，这块数据就可能要读两次。这个实验比较定长、非零索引和逐块自适应编码，追踪实际打包后的读数。</p>
-<details><summary>实验设置与结果</summary><p>固定 128×256 合成权重和 16 个 INT8 激活向量，用整数点积逐项核对结果。默认配置中，自适应权重占 6,248 字节，相比定长的 8,192 字节减少 23.7%。采用同一份编码，行内连续打包后比定长基线少读 18.3%。这些数值衡量权重读口流量。</p></details>
-<div class="links"><a href="https://github.com/Duang-123456/Duang-123456/tree/main/projects/ternary-sram">实现与复现</a><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/ternary-sram/results.csv">54 组实验数据</a></div></div>
-<figure><figcaption>64 位端口的权重读取次数</figcaption><div class="row"><span>定长基线</span><b style="--size:67.2%"></b><span>16,384</span></div><div class="row"><span>自适应·块对齐</span><b style="--size:100%"></b><span>24,384</span></div><div class="row"><span>自适应·行内打包</span><b style="--size:54.9%"></b><span>13,392</span></div><small>每块 32 个权重，逐 token 扫描。</small></figure></article>
-<article class="project" id="apb-monitor"><div><h3>带原子快照的 APB 数据流性能监测 IP</h3><p class="tags">SystemVerilog · APB3 · Icarus Verilog</p><p>在加速器接口旁路观察 valid 和 ready，分别记录传输、反压、空拍及最长连续阻塞。软件一次冻结整组计数，就能在业务持续运行时读到属于同一时刻的统计值。</p>
-<details><summary>寄存器与验证</summary><p>通过 APB 设置反压阈值，达到阈值后产生粘滞告警。用 Python 事件模型逐拍核对寄存器读数、错误应答和中断。8 位与 32 位计数器分别测试两个种子，四轮共核对 10,480 拍，覆盖饱和、运行中复位和非法访问。</p></details>
-<div class="links"><a href="https://github.com/Duang-123456/Duang-123456/tree/main/projects/apb-stream-monitor">寄存器表与复现</a><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/apb-stream-monitor/stream_monitor.sv">RTL 源码</a></div></div>
-<figure><figcaption>同为 50% 吞吐，两种阻塞分布</figcaption><div class="track">隔拍接收 · 最长阻塞 1 拍<span class="short" aria-hidden="true"></span></div><div class="track">先停后收 · 最长阻塞 16 拍<span class="long" aria-hidden="true"></span></div><small>每行 32 拍，深色表示下游反压。</small></figure></article>
-</section>
-<section class="section" id="competition"><h2>竞赛经历</h2><h3 style="margin-top:.65rem">基于 E203 的 KWT-1 前馈线性层硬件加速器</h3><p class="award">2026 年全国大学生嵌入式芯片与系统设计竞赛 · 芯片设计赛道全国总决赛一等奖</p><p>我负责方案设计和比赛服务器测试。根据 32 位共享 SRAM 的带宽选用 5×16 广播阵列，从处理器启动到结果写回做整机验证。在 SMIC 40 nm、150 MHz 门级评估中，整机能耗为 3.808 µJ/层任务。</p><div class="links"><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/kwt-e203.md">设计与验证记录</a></div></section>
-</main><footer><span>高端 · 同济大学</span><a href="#profile">返回顶部</a></footer>
-</div></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人主页 · 高端</title><meta name="description" content="同济大学微电子工程与技术本科生高端，关注数字存算一体、AI 加速器架构与 SoC 设计。"><link rel="canonical" href="https://gaoduan24.github.io/">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><div class="wrap"><header><a class="brand" href="/" lang="en">Gao Duan</a><nav class="global" aria-label="主导航"><a href="https://github.com/Duang-123456">GitHub</a></nav></header>
+<main class="cover"><div><h1>高端</h1><p class="education">同济大学 · 微电子工程与技术本科生</p><p class="bio">我关注 AI 芯片架构与 SoC 设计，目前参与面向三值权重大模型的数字 SRAM 存算一体研究。</p><a class="cta" href="/projects/">查看项目与竞赛</a></div><div class="matrix" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></main>
+<footer>高端 · 同济大学</footer></div>
+<script>
+const previousSections = {"#projects":"/projects/","#competition":"/projects/kwt-e203/","#ternary-sram":"/projects/ternary-sram/","#apb-monitor":"/projects/apb-monitor/"};
+if (Object.hasOwn(previousSections,location.hash)) location.replace(previousSections[location.hash]);
+</script></body></html>
