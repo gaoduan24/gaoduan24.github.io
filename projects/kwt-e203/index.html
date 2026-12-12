@@ -1,10 +1,32 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>基于 E203 的 KWT-1 前馈线性层加速器 · 高端</title><meta name="description" content="第九届全国大学生嵌入式芯片与系统设计竞赛，芯片设计赛道全国总决赛一等奖。我的分工是方案设计与比赛服务器测试。"><link rel="canonical" href="https://gaoduan24.github.io/projects/kwt-e203/">
-<link rel="stylesheet" href="/assets/site.css"></head>
-<body><div class="wrap"><header><a class="brand" href="/" lang="en">Gao Duan</a><nav class="global" aria-label="主导航"><a href="https://github.com/Duang-123456">GitHub</a></nav></header>
-<main class="article"><nav class="trail" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/projects/">项目与竞赛</a></nav><p class="meta">芯片设计竞赛</p><h1>基于 E203 的 KWT-1 前馈线性层加速器</h1><p class="lead">第九届全国大学生嵌入式芯片与系统设计竞赛，芯片设计赛道全国总决赛一等奖。我的分工是方案设计与比赛服务器测试。</p><section><h2>从一层计算开始</h2><p>KWT-1 用于关键词识别。赛题把编码器的第一前馈线性层交给加速器，计算 <code>Y = XW + b</code>。输入 X 为 99×64，权重 W 为 64×256。一层要完成 1,622,016 次乘加，写回 25,344 个 int16 结果。十二层分时复用一套硬件，每层重新装载参数。</p></section>
-<section><h2>为什么选 5×16 广播阵列</h2><p>载荷先写入 32 位单口共享 SRAM，再由加速器读回，结果还要经同一端口写出。用 P 表示载荷字数、Y 表示结果字数，每笔访问占三拍，搬运下界就是 <code>3 × (2P + Y)</code>。基础方案平均每层约需 71,667 拍完成搬运。</p><p>团队先在相同的搬运通路上比较广播与三种脉动类数据流。阵列能跟上总线后，继续增加处理单元对任务时间的影响已经很小。再比较候选行数和队列深度，最终选用五行、十六列的广播阵列，基础方案整机平均为 71,780.5 拍。</p></section>
-<section><h2>一次任务如何完成</h2><div class="flow"><span>E203 配置与休眠</span><span>装载程序写载荷</span><span>DMA 读回与计算</span><span>写回应答与完成中断</span></div><p>E203 清进度字、写控制寄存器后进入休眠。装载程序写入参数并发布完成标志，加速器沿原系统总线读出载荷，解包、计算并完整写回结果，最后由中断唤醒处理器。</p></section>
-<section><h2>精度、功能与能效的评估口径</h2><table class="data"><thead><tr><th>检查项</th><th>基础方案结果</th></tr></thead><tbody><tr><td>整机 RTL 回归</td><td>10,140 个任务与整数参考模型逐字一致</td></tr><tr><td>数值精度</td><td>600 条独立语音，最大层 NRMSE 为 0.1538%</td></tr><tr><td>门级吞吐</td><td>2,089.7 层任务/秒</td></tr><tr><td>整机能耗</td><td>3.808 µJ/层任务，依据门级活动估算</td></tr></tbody></table><p>性能与能耗评估采用 SMIC 40 nm、TT 1.1 V、25 ℃、150 MHz。计时从 E203 清进度字到最后一次写回收到应答，对样本 0 的十二层取平均。</p><div class="links"><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/kwt-e203.md">项目记录</a></div></section><nav class="endnav" aria-label="继续浏览"><a href="/projects/">返回项目目录</a><a href="/projects/ternary-sram/">下一项 · 三值权重编码与 SRAM 访存</a></nav></main>
-<footer>高端 · 同济大学</footer></div></body></html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E203 关键词识别加速器 · 高端</title><meta name="description" content="这是我们参加第九届全国大学生嵌入式芯片与系统设计竞赛的作品，获芯片设计赛道全国总决赛一等奖。我负责方案设计和比赛服务器测试。">
+<meta name="theme-color" content="#09121c"><link rel="canonical" href="https://gaoduan24.github.io/projects/kwt-e203/">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=13d"></head>
+<body class="detail"><a class="skip" href="#main">跳至正文</a>
+<header class="shell"><a href="/" class="brand" aria-label="高端的个人主页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 36" fill="none" stroke="#efcb95" stroke-width="3.2"><path d="M23 4H12L3 13v10l9 9h11V18H12M28 32h10l9-9V13l-9-9H28v21"/></svg></a><nav aria-label="主导航"><a href="/" >首页</a><a href="/projects/" aria-current=page>项目与竞赛</a><a href="https://github.com/Duang-123456">GitHub <svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></nav></header>
+<main class="article" id="main">
+<div class="shell mast">
+<div><div class="eyebrow"><a href="/projects/">项目与竞赛</a><span></span>01　芯片设计竞赛</div>
+<h1>E203 关键词识别加速器</h1><p>这是我们参加第九届全国大学生嵌入式芯片与系统设计竞赛的作品，获芯片设计赛道全国总决赛一等奖。我负责方案设计和比赛服务器测试。</p></div>
+<figure><img src="/assets/array.svg" alt=""></figure></div>
+<div class="paper"><div class="shell spread">
+<aside><nav aria-label="本页目录"><a href="#s0"><span>01</span>带宽下界</a><a href="#s1"><span>02</span>阵列选择</a><a href="#s2"><span>03</span>整机验证</a><a class="origin" href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/kwt-e203.md">竞赛记录 <svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></nav></aside>
+<div class="body"><section id="s0"><h2>一层计算，时间花在哪里？</h2><p>KWT-1 的 12 层编码器复用一套硬件。每层的第一前馈线性层计算 <code>Y = XW + b</code>，用 99 × 64 的输入乘 64 × 256 的权重矩阵，一共需要 1,622,016 次乘加。</p>
+<p>我先算了一遍总线的账。装载程序写入 P 个载荷字，DMA 读回 P 个字，再写回 12,672 个结果字。三次搬运都走同一个 32 位 SRAM 端口，每次访问占 3 拍。按比赛样本 0 的 12 层取平均，仅搬运就需要约 71,667 拍。</p>
+<figure class="bench" id="kwt"><div class="benchhead"><strong>阵列行数与周期下界</strong><small>理论推算</small></div>
+<div class="controls"><span>固定 16 列，调整行数</span><div class="chooser" role="group" aria-label="阵列行数"><button type="button" data-value="1" aria-pressed="false">1</button><button type="button" data-value="2" aria-pressed="false">2</button><button type="button" data-value="4" aria-pressed="false">4</button><button type="button" data-value="5" aria-pressed="true">5</button><button type="button" data-value="6" aria-pressed="false">6</button><button type="button" data-value="8" aria-pressed="false">8</button></div></div>
+<div class="gridpe" aria-hidden="true"></div>
+<div class="bars"><div><label>阵列计算</label><i></i><b></b></div><div><label>共享端口</label><i></i><b></b></div></div>
+<output aria-live="polite"></output><figcaption>计算拍数 = 16 组 × ⌈99 / 行数⌉ 块 × 64 拍。图中假设理想重叠，忽略启动、排空和等待开销。改变行数得到的是推算值。</figcaption></figure>
+<p>5 行时，阵列算完一层只需 20,480 拍。继续加行可以缩短计算时间，却改变不了端口下界。最终基础方案平均用时 <strong>71,780.5 拍</strong>，距搬运下界约 114 拍。</p></section><section id="s1"><h2>选择广播，再确定阵列规模</h2><p>我们先固定 128 个 PE、量化参数、缓冲容量和总线通路，比较广播、脉动、TPU 式和 DiP 四种数据流。整机周期相对广播方案的差异均在 0.1% 以内。广播让同一行或同一列的 PE 共用操作数寄存器，加速器面积比其余三种小 14% 至 18%。</p>
+<p>选定广播后，再缩减阵列。4 行要分 25 块处理 99 个 token，5 行只分 20 块，每组权重能少读 5 遍。结合面积和能耗，最终采用 5 × 16 个 PE。</p>
+<h3>不改变网表，还可以从哪里省周期？</h3>
+<p>把量化敏感度相近的输出通道排在一起，每 16 个通道共用一个 4 至 10 位的权重位宽。离线重排列顺序，硬件按组头解包和符号扩展，输出按固定映射还原通道号。在同一份网表上，每层平均周期从 77,187.5 降到 71,780.5，缩短约 <strong>7.0%</strong>。</p>
+<h3>一次没有采用的优化</h3><p>让两块计算复用一次权重读出，能把权重缓冲的读次数减半。单项对照中，整机能耗只降了 3.4%，面积增加 5.2%，周期也多了 0.33%。最终保留原来的读权重方式。</p></section><section id="s2"><h2>从清进度字到最后一笔应答</h2><p>E203 清进度字、配置寄存器后休眠。装载程序发布完成标志后，加速器经原有总线读回数据、计算并写回完整的 int16 输出，最后由中断唤醒 E203。计时从清进度字开始，到最后一笔写回应答为止。</p><div class="metrics"><div><b>2,089.7</b><span>层任务 / 秒</span></div><div><b>3.808</b><span>µJ / 层任务</span></div><div><b>0.1886</b><span>新增面积 mm²</span></div></div>
+<p>在比赛服务器上以 SMIC 40 nm HVT、TT 1.1 V、25 °C、150 MHz 为条件，用样本 0 的 12 层门级翻转活动估算整机能耗。时钟门控、存储体输入隔离和处理器休眠等优化后，初赛版约 13.43 µJ / 层降至决赛基础方案的 3.808 µJ / 层。数据来自门级评估。</p><table><thead><tr><th>验证层次</th><th>检查方法与结果</th></tr></thead><tbody><tr><td>数值精度</td><td>600 条独立语音与浮点参考比较，12 层中最高 NRMSE 为 0.1538%。</td></tr><tr><td>整机 RTL</td><td>7,200 个评测任务、2,880 个标定任务、60 个极端输入任务，均与整数模型逐字一致。</td></tr><tr><td>综合后网表</td><td>连续运行 12 层，共 152,064 笔结果写回。没有向结果区外写入。</td></tr></tbody></table><div class="links"><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/kwt-e203.md">公开竞赛记录<svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></div></section></div></div></div>
+<nav class="endnav shell" aria-label="项目切换"><a href="/projects/">返回项目目录</a><a href="/projects/ternary-sram/">下一项　三值权重解包 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a></nav></main>
+<script src="/assets/lab.js?v=13d"></script>
+</body></html>

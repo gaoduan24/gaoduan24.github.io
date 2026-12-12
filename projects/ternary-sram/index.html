@@ -1,15 +1,35 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>三值权重编码与 SRAM 访存 · 高端</title><meta name="description" content="32 个三值权重按 2 bit 编码正好装进一个 64 位字。多一个模式头就可能需要读两次。这个实验从实际编码字节出发，计算存储布局对权重读口的影响。"><link rel="canonical" href="https://gaoduan24.github.io/projects/ternary-sram/">
-<link rel="stylesheet" href="/assets/site.css"></head>
-<body><div class="wrap"><header><a class="brand" href="/" lang="en">Gao Duan</a><nav class="global" aria-label="主导航"><a href="https://github.com/Duang-123456">GitHub</a></nav></header>
-<main class="article"><nav class="trail" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/projects/">项目与竞赛</a></nav><p class="meta">架构建模实验</p><h1>三值权重编码与 SRAM 访存</h1><p class="lead">32 个三值权重按 2 bit 编码正好装进一个 64 位字。多一个模式头就可能需要读两次。这个实验从实际编码字节出发，计算存储布局对权重读口的影响。</p><section><h2>把三种编码放到同一个点积里</h2><ol><li><strong>定长编码。</strong>0、+1、−1 分别用 00、01、10 表示，四个权重放进一个字节。</li><li><strong>非零索引。</strong>每个非零值占一字节，以最高位表示符号，其余七位记录块内位置，块头保存非零数目。</li><li><strong>逐块自适应。</strong>选择载荷较短的一种格式，等长时按定长编码。回退到定长的块也要携带一个模式头。</li></ol><p>解码器从字节流恢复权重的位置和符号，再对相应 INT8 激活作加减。每个输出都和直接做整数点积的参考结果比对。</p></section>
-<section><h2>压缩后，读次数怎样变化</h2><p>实验固定 128×256 的合成三值权重、16 个 token、每块 32 个权重，随机种子为 2026。每个 token 扫描一遍权重。1,024 个块中，524 块采用索引编码，其余 500 块使用定长回退，自适应权重从 8,192 字节缩至 6,248 字节。</p>
-<figure><figcaption>默认混合密度负载下的 64 位权重读取次数</figcaption><div class="barrow"><span>定长基线</span><i style="--len:67.2%"></i><span>16,384</span></div><div class="barrow"><span>自适应，块对齐</span><i style="--len:100%"></i><span>24,384</span></div><div class="barrow"><span>自适应，行内打包</span><i style="--len:54.9%"></i><span>13,392</span></div></figure>
-<p>两个相邻块分别长 9 字节和 6 字节。若各自从 8 字节边界开始，合计需读三次。若在一行内连续存放，15 字节只需读两次。对默认负载，逐块对齐比基线多读 48.8%，行内连续打包比基线少读 18.3%。硬件要实现后者，需要保留跨块读取时尚未消费的字节。</p></section>
-<section><h2>高密度权重的反例</h2><p>将非零概率固定为 85% 后，所有块都选择定长回退，但每块仍多出一个模式头。即使行内打包，读数也比纯定长多 12.5%。这些统计只衡量权重读口流量，端到端时间还取决于激活通路和解包吞吐。</p></section>
-<section><h2>复现实验</h2><p>在源码目录使用 Python 3.9 或以上版本。扫参覆盖三种分布、三种块长、两种端口位宽和三种编码，共 54 组配置。</p><pre><code>python ternary_sram.py --check
-python ternary_sram.py
-python ternary_sram.py --distribution dense
-python sweep.py &gt; my_results.csv</code></pre><div class="links"><a href="https://github.com/Duang-123456/Duang-123456/tree/main/projects/ternary-sram">源码与运行说明</a><a href="https://github.com/Duang-123456/Duang-123456/blob/main/projects/ternary-sram/results.csv">完整实验数据</a></div></section><nav class="endnav" aria-label="继续浏览"><a href="/projects/">返回项目目录</a><a href="/projects/apb-monitor/">下一项 · APB 数据流性能监测 IP</a></nav></main>
-<footer>高端 · 同济大学</footer></div></body></html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三值权重编码与跨字解包 · 高端</title><meta name="description" content="32 个三值权重刚好装满一个 64 位字。加上一个字节的模式头，读一次就变成了读两次。这个实验从 Python 存储模型一直做到支持反压的 RTL 解包器。">
+<meta name="theme-color" content="#09121c"><link rel="canonical" href="https://gaoduan24.github.io/projects/ternary-sram/">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=13d"></head>
+<body class="detail"><a class="skip" href="#main">跳至正文</a>
+<header class="shell"><a href="/" class="brand" aria-label="高端的个人主页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 36" fill="none" stroke="#efcb95" stroke-width="3.2"><path d="M23 4H12L3 13v10l9 9h11V18H12M28 32h10l9-9V13l-9-9H28v21"/></svg></a><nav aria-label="主导航"><a href="/" >首页</a><a href="/projects/" aria-current=page>项目与竞赛</a><a href="https://github.com/Duang-123456">GitHub <svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></nav></header>
+<main class="article" id="main">
+<div class="shell mast">
+<div><div class="eyebrow"><a href="/projects/">项目与竞赛</a><span></span>02　AI 加速器架构</div>
+<h1>三值权重编码与跨字解包</h1><p>32 个三值权重刚好装满一个 64 位字。加上一个字节的模式头，读一次就变成了读两次。这个实验从 Python 存储模型一直做到支持反压的 RTL 解包器。</p></div>
+<figure><img src="/assets/storage.svg" alt=""></figure></div>
+<div class="paper"><div class="shell spread">
+<aside><nav aria-label="本页目录"><a href="#s0"><span>01</span>读口实验</a><a href="#s1"><span>02</span>解包通路</a><a href="#s2"><span>03</span>模型与 RTL</a><a class="origin" href="https://github.com/gaoduan24/gaoduan24.github.io/tree/main/lab">项目源码 <svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></nav></aside>
+<div class="body"><section id="s0"><h2>压缩之后，为什么反而多读了？</h2><p>固定 128 × 256 的合成权重和 16 个 token，每个 token 扫描一次权重。默认配置下，自适应编码把权重从 8,192 字节压到 6,248 字节。每块单独对齐却要多读 48.8%，把相邻块放进同一个字，才能比定长编码少读 18.3%。</p>
+<figure class="bench" id="sram"><div class="benchhead"><strong>权重读口实验</strong><small>54 组模型结果</small></div>
+<div class="controls"><span>非零概率</span><div class="chooser" role="group" aria-label="非零概率"><button type="button" data-value="sparse" aria-pressed="false">5%</button><button type="button" data-value="mixed" aria-pressed="true">混合</button><button type="button" data-value="dense" aria-pressed="false">85%</button></div></div>
+<div class="controls"><span>每块权重数</span><div class="chooser" role="group" aria-label="每块权重数"><button type="button" data-value="16" aria-pressed="false">16</button><button type="button" data-value="32" aria-pressed="true">32</button><button type="button" data-value="64" aria-pressed="false">64</button></div></div>
+<div class="controls"><span>端口位宽</span><div class="chooser" role="group" aria-label="端口位宽"><button type="button" data-value="32" aria-pressed="false">32 bit</button><button type="button" data-value="64" aria-pressed="true">64 bit</button></div></div>
+<div class="bars"><div><label>定长基线</label><i></i><b></b></div><div><label>索引行打包</label><i></i><b></b></div><div><label>自适应块对齐</label><i></i><b></b></div><div><label>自适应行打包</label><i></i><b></b></div></div>
+<output aria-live="polite"></output><figcaption>柱长表示权重端口读取次数。混合负载按 32 个权重一组，从 3%、12%、48%、85% 中抽取非零概率。种子为 2026。这里只统计读口流量。</figcaption></figure>
+<p>把非零概率改到 85%，保持块长 32、端口 64 位。全部 1,024 个块都退回定长载荷，却仍要付出每块 1 字节的头部开销。行内打包也比定长多读了 <strong>12.5%</strong>。</p></section><section id="s1"><h2>处理一个跨过字边界的块</h2><p>定长格式用 00、01、10 表示 0、+1、−1。索引格式每个非零值占一个字节，最高位是符号，低七位表示位置。自适应模式比较两种载荷长度，索引更短时写非零数作头部，否则写 0xFF 并追加定长载荷。</p>
+<p>例如有两个相邻的块，分别占 9 字节和 6 字节。各自从 8 字节边界开始要读三次，拼成一条 15 字节的流只需两次。第二个读字中，第一个字节属于前一块，后六个字节属于后一块。</p>
+<div class="bytepic"><div>第一字</div><div>第二字</div><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="one">A</span><span class="two">B</span><span class="two">B</span><span class="two">B</span><span class="two">B</span><span class="two">B</span><span class="two">B</span><span class="pad">·</span></div>
+<p>RTL 固定每块 32 个权重，每行 8 块。16 字节缓冲容纳两个读字，按块头决定消费 1 至 9 字节。输出握手成功后，剩余字节移到低位。空位至少有 8 字节时可以同拍接收下一个字。</p>
+<h3>最后一个读字也可能装着好几个块</h3><p>全零行的 8 个块只需要 8 个头，恰好是一个读字。如果只看缓冲余量，解包器可能提前接收下一行，然后在本行清空时丢掉它。为此，收到 <code>in_last</code> 就关闭输入，直至第八块输出握手，再清除行尾填充。</p></section><section id="s2"><h2>用原始权重核对解包结果</h2><p>Python 扫描三种分布、三种块长、两种端口位宽和三种编码，54 组配置各核对 2,048 个整数点积。RTL 只实现 64 位读口、32 权重块的自适应方案，按原始权重直接生成期望向量，检查输出、行尾和阻塞期间的数据稳定性。</p><table><thead><tr><th>RTL 输入</th><th>读字数</th><th>跨字块</th><th>比对块数</th></tr></thead><tbody><tr><td>5% 非零</td><td>398</td><td>170</td><td>1,024</td></tr><tr><td>混合</td><td>837</td><td>614</td><td>1,024</td></tr><tr><td>85% 非零</td><td>1,152</td><td>1,024</td><td>1,024</td></tr><tr><td>边界用例</td><td>165</td><td>96</td><td>256</td></tr></tbody></table>
+<p>读字数按单次权重扫描统计。混合组的 837 个读字乘以 16 次扫描，正好对应上图的 13,392 次读。四组共有 3,328 块通过 RTL 比对。该测试验证解包功能，尚未测量综合时序和功耗。</p>
+<h3>复现实验</h3><p>在仓库的 lab 目录运行，需 Python 3、Icarus Verilog 和 vvp。</p><pre><code>python ternary_sram.py --check
+python sweep.py
+python check_unpack.py</code></pre><div class="links"><a href="https://github.com/gaoduan24/gaoduan24.github.io/blob/main/lab/unpack32.sv">解包器 RTL<svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a><a href="https://github.com/gaoduan24/gaoduan24.github.io/blob/main/lab/check_unpack.py">测试向量<svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a><a href="https://github.com/gaoduan24/gaoduan24.github.io/blob/main/lab/results.csv">扫参结果 CSV<svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></div></section></div></div></div>
+<nav class="endnav shell" aria-label="项目切换"><a href="/projects/">返回项目目录</a><a href="/projects/apb-monitor/">下一项　APB 性能监测 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a></nav></main>
+<script src="/assets/sweep.js?v=13d"></script><script src="/assets/lab.js?v=13d"></script>
+</body></html>

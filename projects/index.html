@@ -1,9 +1,24 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>项目与竞赛 · 高端</title><meta name="description" content="E203 加速器、三值权重存储实验与 APB 性能监测 IP 的项目目录。"><link rel="canonical" href="https://gaoduan24.github.io/projects/">
-<link rel="stylesheet" href="/assets/site.css"></head>
-<body><div class="wrap"><header><a class="brand" href="/" lang="en">Gao Duan</a><nav class="global" aria-label="主导航"><a href="/">首页</a><a href="https://github.com/Duang-123456">GitHub</a></nav></header>
-<main><div class="list-intro"><h1>项目与竞赛</h1></div><ul class="entries"><li><a class="entry" href="/projects/kwt-e203/"><span class="meta">芯片设计竞赛</span><div><h2>基于 E203 的 KWT-1 前馈线性层加速器</h2><p>芯片设计赛道全国总决赛一等奖。负责方案设计与比赛服务器测试。</p></div></a></li>
-<li><a class="entry" href="/projects/ternary-sram/"><span class="meta">架构建模实验</span><div><h2>三值权重编码与 SRAM 访存</h2><p>比较三种编码，观察权重变小以后，64 位端口究竟要读几次。</p></div></a></li>
-<li><a class="entry" href="/projects/apb-monitor/"><span class="meta">RTL 设计实验</span><div><h2>APB 数据流性能监测 IP</h2><p>从同为 50% 吞吐率的两段流量中，区分短暂停顿与持续反压。</p></div></a></li></ul></main>
-<footer>高端 · 同济大学</footer></div></body></html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目与竞赛 · 高端</title><meta name="description" content="E203 关键词识别加速器、三值权重解包与 APB 监测器的架构、实验和代码。">
+<meta name="theme-color" content="#09121c"><link rel="canonical" href="https://gaoduan24.github.io/projects/">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=13d"></head>
+<body class="index"><a class="skip" href="#main">跳至正文</a>
+<header class="shell"><a href="/" class="brand" aria-label="高端的个人主页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 36" fill="none" stroke="#efcb95" stroke-width="3.2"><path d="M23 4H12L3 13v10l9 9h11V18H12M28 32h10l9-9V13l-9-9H28v21"/></svg></a><nav aria-label="主导航"><a href="/" >首页</a><a href="/projects/" aria-current=page>项目与竞赛</a><a href="https://github.com/Duang-123456">GitHub <svg aria-hidden="true" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M3 15 15 3M3 3h12v12"/></svg></a></nav></header>
+
+<main class="shell directory" id="main"><h1>项目与竞赛 <i lang="en">Selected work</i></h1>
+<div class="entries"><a class="entry" href="/projects/kwt-e203/">
+<div class="mini"><img src="/assets/array.svg" alt=""></div><div class="overview"><div class="eyebrow">01 <span></span> 芯片设计竞赛</div>
+<h2>E203 关键词识别加速器</h2><p>32 位共享 SRAM 限制了整机吞吐。如何选择阵列规模，让计算跟上搬运？</p></div>
+<div class="outcome"><strong>全国总决赛一等奖</strong>2026 芯片设计赛道</div><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a><a class="entry" href="/projects/ternary-sram/">
+<div class="mini"><img src="/assets/storage.svg" alt=""></div><div class="overview"><div class="eyebrow">02 <span></span> AI 加速器架构</div>
+<h2>三值权重编码与跨字解包</h2><p>压缩让权重少占了 23.7% 的空间，为什么按块读取却多了 48.8%？</p></div>
+<div class="outcome"><strong>3,328</strong>RTL 解码块</div><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a><a class="entry" href="/projects/apb-monitor/">
+<div class="mini"><img src="/assets/trace.svg" alt=""></div><div class="overview"><div class="eyebrow">03 <span></span> SoC 设计与验证</div>
+<h2>APB 数据流性能监测 IP</h2><p>两段流量的吞吐率同为 50%，最长阻塞却相差 16 倍。软件怎样读出差别？</p></div>
+<div class="outcome"><strong>6,561</strong>八拍输入组合</div><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a></div>
+</main>
+
+</body></html>
